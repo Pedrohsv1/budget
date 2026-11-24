@@ -26,6 +26,8 @@ public record TransactionResponse(
         CreditPurchaseSummaryResponse creditPurchase,
         BankAccountResponse bankAccount,
         PersonResponse person,
+        Integer installmentNumber,
+        Integer installmentTotal,
         TransactionType type) {
     public static TransactionResponse from(Transaction t) {
         TransactionResponse.TransactionResponseBuilder builder = TransactionResponse.builder()
@@ -49,6 +51,8 @@ public record TransactionResponse(
 
             case TransactionCredit credit -> builder
                     .creditPurchase(CreditPurchaseSummaryResponse.from(credit.getPurchase()))
+                    .installmentNumber(credit.getInstallmentNumber())
+                    .installmentTotal(credit.getInstallmentTotal())
                     .build();
 
             default -> builder.build();
