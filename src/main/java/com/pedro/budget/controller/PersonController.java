@@ -1,5 +1,7 @@
 package com.pedro.budget.controller;
 
+import com.pedro.budget.dto.PersonSummaryResponse;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -47,6 +49,18 @@ public class PersonController {
         PageRequest pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(personService.listPersons(user, pageable));
     }
+
+    // GET /persons/summary?month=&year=
+
+    @GetMapping("/summary")
+    public ResponseEntity<Page<PersonSummaryResponse>> listSummaryPerson(@AuthenticationPrincipal User user,
+                                                                         @RequestParam(required = false) Integer month,
+                                                                         @RequestParam(required = false) Integer year,
+                                                                         Pageable pageable) {
+        return ResponseEntity.ok(personService.listSummaryPerson(user, month, year, pageable));
+    }
+
+    // GET /person/{id}/transactions
 
     @PutMapping("/{id}")
     public ResponseEntity<PersonResponse> updatePerson(@PathVariable UUID id,

@@ -2,6 +2,7 @@ package com.pedro.budget.service;
 
 import java.util.UUID;
 
+import com.pedro.budget.dto.PersonSummaryResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -56,5 +57,9 @@ public class PersonService {
     public void createDefaultPerson(User user) {
         Person defaultPerson = new Person("Me", user.getUsername(), user, "-");
         personRepository.save(defaultPerson);
+    }
+
+    public Page<PersonSummaryResponse> listSummaryPerson(User user, Integer month, Integer year, Pageable pageable) {
+        return personRepository.findSummaryById(user.getId(), month, year, pageable);
     }
 }
