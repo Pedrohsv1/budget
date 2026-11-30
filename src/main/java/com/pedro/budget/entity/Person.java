@@ -25,24 +25,30 @@ public class Person {
 
     private String name;
     private String email;
+    private String relationship;
 
     @ManyToOne
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
-    public Person(String name, String email, User user) {
+    public Person(String name, String email, User user, String relationship) {
         this.name = name;
         this.email = email;
         this.user = user;
+        this.relationship = relationship;
     }
 
-    public void update(String name, String email) {
+    public void update(String name, String email, String relationship) {
         if (name != null && !name.isBlank()) {
             this.name = name;
         }
 
         if (email != null && !email.isBlank()) {
             this.email = email;
+        }
+
+        if (relationship != null && !relationship.isBlank()) {
+            this.relationship = relationship;
         }
     }
 }

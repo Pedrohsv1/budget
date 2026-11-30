@@ -40,7 +40,7 @@ public class PersonService {
     public PersonResponse updatePerson(UUID id, PersonRequest request, User user) {
         Person person = personRepository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(() -> new RuntimeException("Person not found"));
-        person.update(request.name(), request.email());
+        person.update(request.name(), request.email(), request.relationship());
         personRepository.save(person);
         return PersonResponse.from(person);
     }
@@ -53,9 +53,8 @@ public class PersonService {
     }
 
     @Transactional
-    public Void createDefaultPerson(User user) {
-        Person defaultPerson = new Person("Me", user.getUsername(), user);
+    public void createDefaultPerson(User user) {
+        Person defaultPerson = new Person("Me", user.getUsername(), user, "-");
         personRepository.save(defaultPerson);
-        return null;
     }
 }

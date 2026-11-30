@@ -12,10 +12,11 @@ import jakarta.validation.constraints.NotNull;
 public record PersonRequest(
         @NotBlank(message = "Name cannot be blank", groups = { OnCreate.class,
                 OnUpdate.class }) @NotNull(message = "Name cannot be null", groups = { OnCreate.class }) String name,
-        @NotNull(message = "Email cannot be null", groups = {
-                OnCreate.class }) @Email(message = "Wrong email format", groups = { OnCreate.class,
-                        OnUpdate.class }) String email) {
+        @Email(message = "Wrong email format", groups = { OnCreate.class,
+                        OnUpdate.class }) String email,
+        @NotBlank(message = "") String relationship
+) {
     public Person toEntity(User user) {
-        return new Person(name, email, user);
+        return new Person(name, email, user, relationship);
     }
 }
