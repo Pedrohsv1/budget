@@ -14,7 +14,8 @@ public record PersonRequest(
                 OnUpdate.class }) @NotNull(message = "Name cannot be null", groups = { OnCreate.class }) String name,
         @Email(message = "Wrong email format", groups = { OnCreate.class,
                         OnUpdate.class }) String email,
-        @NotBlank(message = "") String relationship
+        @NotBlank(message = "Relationship cannot be blank", groups = { OnCreate.class,
+                OnUpdate.class }) String relationship
 ) {
     public Person toEntity(User user) {
         return new Person(name, email, user, relationship);

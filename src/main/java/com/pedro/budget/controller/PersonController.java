@@ -5,6 +5,8 @@ import com.pedro.budget.dto.TransactionResponse;
 import com.pedro.budget.entity.Transaction.Transaction;
 import com.pedro.budget.service.TransactionService;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -60,7 +62,7 @@ public class PersonController {
     public ResponseEntity<Page<PersonSummaryResponse>> listSummaryPerson(@AuthenticationPrincipal User user,
                                                                          @RequestParam(required = false) Integer month,
                                                                          @RequestParam(required = false) Integer year,
-                                                                         Pageable pageable) {
+                                                                         @PageableDefault(page = 0, size = 20, sort = { "name" }, direction = Sort.Direction.ASC) Pageable pageable) {
         return ResponseEntity.ok(personService.listSummaryPerson(user, month, year, pageable));
     }
 
@@ -71,8 +73,17 @@ public class PersonController {
                                                                             @PathVariable UUID personId,
                                                                             @RequestParam(required = false) Integer month,
                                                                             @RequestParam(required = false) Integer year,
-                                                                            Pageable pageable) {
-        return ResponseEntity.ok(transactionService.listTransactionsPerson(user, personId, month, year, pageable));
+                                                                            @PageableDefault(page = 0, size = 20, sort = {"date"}, direction = Sort.Direction.ASC) Pageable pageable) {
+
+        Sort fixedIdSort = pageable.getSort().and(Sort.by(Sort.Direction.ASC, "id"));
+
+        Pageable pageableSorted = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                fixedIdSort
+        );
+
+        return ResponseEntity.ok(transactionService.listTransactionsPerson(user, personId, month, year, pageableSorted));
     }
 
     @PutMapping("/{id}")
