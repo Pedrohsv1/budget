@@ -2,6 +2,7 @@ package com.pedro.budget.service;
 
 import java.util.UUID;
 
+import com.pedro.budget.dto.PersonSummaryResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,7 +41,7 @@ public class PersonService {
     public PersonResponse updatePerson(UUID id, PersonRequest request, User user) {
         Person person = personRepository.findByIdAndUserId(id, user.getId())
                 .orElseThrow(() -> new RuntimeException("Person not found"));
-        person.update(request.name(), request.email());
+        person.update(request.name(), request.email(), request.relationship());
         personRepository.save(person);
         return PersonResponse.from(person);
     }
@@ -53,9 +54,12 @@ public class PersonService {
     }
 
     @Transactional
-    public Void createDefaultPerson(User user) {
-        Person defaultPerson = new Person("Me", user.getUsername(), user);
+    public void createDefaultPerson(User user) {
+        Person defaultPerson = new Person("Me", user.getUsername(), user, "-");
         personRepository.save(defaultPerson);
-        return null;
+    }
+
+    public Page<PersonSummaryResponse> listSummaryPerson(User user, Integer month, Integer year, Pageable pageable) {
+        return personRepository.findSummaryById(user.getId(), month, year, pageable);
     }
 }

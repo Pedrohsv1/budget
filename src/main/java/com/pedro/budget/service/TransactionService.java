@@ -3,6 +3,7 @@ package com.pedro.budget.service;
 import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.pedro.budget.dto.SearchTransactionsParams;
 import org.springframework.data.domain.Page;
@@ -61,16 +62,15 @@ public class TransactionService {
         Person person = personRepository.findByIdAndUserId(request.personId(), user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Cannot find person"));
 
-        switch (request.type()) {
-            case INCOME:
-                return TransactionResponse.from(createIncomeTransaction(user, category, bankAccount, person, request));
-            case EXPENSE:
-                return TransactionResponse.from(createExpenseTransaction(user, category, bankAccount, person, request));
-            case CREDIT_EXPENSE:
-                return TransactionResponse.from(createCreditTransaction(user, category, bankAccount, person, request));
-            default:
-                throw new InvalidParameterException("Cannot get this type");
-        }
+        return switch (request.type()) {
+            case INCOME ->
+                    TransactionResponse.from(createIncomeTransaction(user, category, bankAccount, person, request));
+            case EXPENSE ->
+                    TransactionResponse.from(createExpenseTransaction(user, category, bankAccount, person, request));
+            case CREDIT_EXPENSE ->
+                    TransactionResponse.from(createCreditTransaction(user, category, bankAccount, person, request));
+            default -> throw new InvalidParameterException("Cannot get this type");
+        };
     }
 
     public Page<TransactionResponse> listTransactions(User user, Pageable pageable, SearchTransactionsParams params) {
@@ -79,9 +79,17 @@ public class TransactionService {
 
         Specification<Transaction> specification = byUser.and(params);
 
-        Page<TransactionResponse> page = transactionRepository.findAll(specification, pageable)
+        return transactionRepository.findAll(specification, pageable)
                 .map(TransactionResponse::from);
-        return page;
+    }
+
+    public Page<TransactionResponse> listTransactionsPerson(User user, UUID personId, Integer month, Integer year, Pageable pageable) {
+        Person person = personRepository.findByIdAndUserId(personId, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Cannot find person"));
+
+        return transactionRepository
+                .findAllTransactionsByPerson(user.getId(), personId, month, year, pageable)
+                .map(TransactionResponse::from);
     }
 
     @Transactional

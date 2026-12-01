@@ -39,4 +39,19 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID>,
     @Override
     @NullMarked
     Page<Transaction> findAll(Specification<Transaction> spec, Pageable pageable);
+
+    @EntityGraph(attributePaths = { "category", "bankAccount", "person" })
+    @Query("""
+    select t from Transaction t
+        where t.user.id = :userId
+            and t.person.id = :personId
+            and (:month is null or extract(month from t.date) = :month)
+            and (:year is null or extract(year from t.date) = :year)
+""")
+    Page<Transaction> findAllTransactionsByPerson(
+            @Param("userId") UUID userId,
+            @Param("personId") UUID personId,
+            @Param("month") Integer month,
+            @Param("year") Integer year,
+            Pageable pageable);
 }

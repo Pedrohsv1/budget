@@ -1,5 +1,12 @@
 package com.pedro.budget.controller;
 
+import com.pedro.budget.dto.PersonSummaryResponse;
+import com.pedro.budget.dto.TransactionResponse;
+import com.pedro.budget.entity.Transaction.Transaction;
+import com.pedro.budget.service.TransactionService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,6 +40,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @AllArgsConstructor
 public class PersonController {
     private final PersonService personService;
+    private final TransactionService transactionService;
 
     @PostMapping()
     public ResponseEntity<PersonResponse> createPerson(@Validated(OnCreate.class) @RequestBody PersonRequest request,
@@ -46,6 +54,36 @@ public class PersonController {
             @RequestParam(value = "size", defaultValue = "20") int size) {
         PageRequest pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(personService.listPersons(user, pageable));
+    }
+
+    // GET /persons/summary?month=&year=
+
+    @GetMapping("/summary")
+    public ResponseEntity<Page<PersonSummaryResponse>> listSummaryPerson(@AuthenticationPrincipal User user,
+                                                                         @RequestParam(required = false) Integer month,
+                                                                         @RequestParam(required = false) Integer year,
+                                                                         @PageableDefault(page = 0, size = 20, sort = { "name" }, direction = Sort.Direction.ASC) Pageable pageable) {
+        return ResponseEntity.ok(personService.listSummaryPerson(user, month, year, pageable));
+    }
+
+    // GET /person/{personId}/transactions
+
+    @GetMapping("/{personId}/transaction")
+    public ResponseEntity<Page<TransactionResponse>> listTransactionsPerson(@AuthenticationPrincipal User user,
+                                                                            @PathVariable UUID personId,
+                                                                            @RequestParam(required = false) Integer month,
+                                                                            @RequestParam(required = false) Integer year,
+                                                                            @PageableDefault(page = 0, size = 20, sort = {"date"}, direction = Sort.Direction.ASC) Pageable pageable) {
+
+        Sort fixedIdSort = pageable.getSort().and(Sort.by(Sort.Direction.ASC, "id"));
+
+        Pageable pageableSorted = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                fixedIdSort
+        );
+
+        return ResponseEntity.ok(transactionService.listTransactionsPerson(user, personId, month, year, pageableSorted));
     }
 
     @PutMapping("/{id}")

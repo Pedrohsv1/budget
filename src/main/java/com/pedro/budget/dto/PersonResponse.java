@@ -8,9 +8,16 @@ import com.pedro.budget.entity.Person;
 public record PersonResponse(
         UUID id,
         String name,
-        String email) {
+        String email,
+        String relationship
+) {
     public static PersonResponse from(Person person) {
-        return new PersonResponse(person.getId(), person.getName(), person.getEmail());
+        return new PersonResponse(
+                person.getId(),
+                person.getName(),
+                person.getEmail(),
+                person.getRelationship()
+                );
     }
 
     public static List<PersonResponse> fromList(List<Person> persons) {
@@ -18,7 +25,10 @@ public record PersonResponse(
                 .map(personResponse -> new PersonResponse(
                         personResponse.getId(),
                         personResponse.getName(),
-                        personResponse.getEmail()))
+                        personResponse.getEmail(),
+                        personResponse.getRelationship()
+                        ))
                 .toList();
     }
 }
+
