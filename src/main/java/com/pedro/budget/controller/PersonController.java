@@ -1,6 +1,9 @@
 package com.pedro.budget.controller;
 
 import com.pedro.budget.dto.PersonSummaryResponse;
+import com.pedro.budget.dto.TransactionResponse;
+import com.pedro.budget.entity.Transaction.Transaction;
+import com.pedro.budget.service.TransactionService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +38,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @AllArgsConstructor
 public class PersonController {
     private final PersonService personService;
+    private final TransactionService transactionService;
 
     @PostMapping()
     public ResponseEntity<PersonResponse> createPerson(@Validated(OnCreate.class) @RequestBody PersonRequest request,
@@ -60,7 +64,16 @@ public class PersonController {
         return ResponseEntity.ok(personService.listSummaryPerson(user, month, year, pageable));
     }
 
-    // GET /person/{id}/transactions
+    // GET /person/{personId}/transactions
+
+    @GetMapping("/{personId}/transaction")
+    public ResponseEntity<Page<TransactionResponse>> listTransactionsPerson(@AuthenticationPrincipal User user,
+                                                                            @PathVariable UUID personId,
+                                                                            @RequestParam(required = false) Integer month,
+                                                                            @RequestParam(required = false) Integer year,
+                                                                            Pageable pageable) {
+        return ResponseEntity.ok(transactionService.listTransactionsPerson(user, personId, month, year, pageable));
+    }
 
     @PutMapping("/{id}")
     public ResponseEntity<PersonResponse> updatePerson(@PathVariable UUID id,
